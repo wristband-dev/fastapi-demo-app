@@ -18,7 +18,7 @@
     "frontend:install": "npm install --prefix frontend",
     "generate-secret": "node -e \"console.log(require('crypto').randomBytes(32).toString('base64url'))\"",
     "setup": "npm install && npm run frontend:install && npm run backend:install",
-    "start": "NODE_TLS_REJECT_UNAUTHORIZED=0 concurrently --kill-others-on-fail --names \"backend,frontend\" --prefix-colors \"green,yellow\" \"npm run backend\" \"sleep 3 && npm run frontend\""
+    "start": "concurrently --kill-others-on-fail --names \"backend,frontend\" --prefix-colors \"green,yellow\" \"npm run backend\" \"sleep 3 && npm run frontend\""
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

@@ -29,7 +29,7 @@ def create_app() -> FastAPI:
     # 1) Add session middleware for encrypted cookie-based session management.
     # NOTE: User data and session functions are made available via `request.state.session`.
     # NOTE: In production, use a strong secret and set `secure=True`!!
-    app.add_middleware(SessionMiddleware, secret_key="dummy_67f44f4964e6c998dee827110c", enable_csrf_protection=True, secure=False)
+    app.add_middleware(SessionMiddleware, secret_key="dummy_67f44f4964e6c998dee827110c", secure=False)
 
     # 2) Add CORS middleware
     app.add_middleware(
