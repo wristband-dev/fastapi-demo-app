@@ -2,7 +2,7 @@ import logging
 import os
 from typing import Any
 
-import httpx
+import httpx2
 
 logger = logging.getLogger(__name__)
 
@@ -15,11 +15,11 @@ class WristbandService:
 
         self._base_url: str = f"https://{application_vanity_domain}/api/v1"
         self._headers: dict[str, str] = {"Accept": "application/json", "Content-Type": "application/json"}
-        self._client = httpx.AsyncClient()
+        self._client = httpx2.AsyncClient()
 
     async def update_user_nickname(self, user_id: str, nickname: str, access_token: str) -> dict[str, Any]:
         # WRISTBAND_TOUCHPOINT: Update User API - https://docs.wristband.dev/reference/patchuserv1
-        response: httpx.Response = await self._client.patch(
+        response: httpx2.Response = await self._client.patch(
             self._base_url + f"/users/{user_id}",
             headers={**self._headers, "Authorization": f"Bearer {access_token}"},
             json={"nickname": nickname},
@@ -32,7 +32,7 @@ class WristbandService:
 
     async def get_user_nickname(self, user_id: str, access_token: str) -> str:
         # WRISTBAND_TOUCHPOINT: Get User API - https://docs.wristband.dev/reference/getuserv1
-        response: httpx.Response = await self._client.get(
+        response: httpx2.Response = await self._client.get(
             self._base_url + f"/users/{user_id}", headers={**self._headers, "Authorization": f"Bearer {access_token}"}
         )
 

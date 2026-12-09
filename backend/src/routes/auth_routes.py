@@ -2,6 +2,7 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from wristband.fastapi_auth import (
+    CallbackData,
     CallbackResult,
     LogoutConfig,
     RedirectRequiredCallbackResult,
@@ -24,22 +25,27 @@ async def login(request: Request) -> Response:
     return await wristband_auth.login(request)
 
 
+def resolve_redirect_url(request: Request, callback_data: CallbackData) -> str:
+    # Send the user to their return URL if there is one, otherwise to the home page.
+    return callback_data.return_url or "http://localhost:6001/home"
+
+
 # WRISTBAND_TOUCHPOINT: Callback Endpoint
 @router.get("/callback")
 async def callback(request: Request, session: MySession = Depends(get_session)) -> Response:
     # Get callback result
-    callback_result: CallbackResult = await wristband_auth.callback(request)
+    callback_result: CallbackResult = await wristband_auth.callback(request, resolve_redirect_url)
 
-    # If redirect required, return redirect response
+    # If redirect required, return the response that redirects back to the Login Endpoint
     if isinstance(callback_result, RedirectRequiredCallbackResult):
         logger.info(f"Reason for Callback redirect required: {callback_result.reason}")
-        return await wristband_auth.create_callback_response(request, callback_result.redirect_url)
+        return callback_result.response
 
     # Create a session for the authenticated user.
     session.from_callback(callback_data=callback_result.callback_data, custom_fields={"custom_field": "example"})
 
     # Return the callback response that redirects to your app.
-    return await wristband_auth.create_callback_response(request, "http://localhost:6001/home")
+    return callback_result.response
 
 
 # WRISTBAND_TOUCHPOINT: Logout Endpoint
@@ -61,22 +67,13 @@ async def logout(request: Request, session: MySession = Depends(get_session)) ->
 
 # WRISTBAND_TOUCHPOINT: Session Endpoint
 @router.get("/session")
-async def get_session_response(
-    response: Response, session: MySession = Depends(require_session_auth)
-) -> SessionResponse:
+async def get_session_response(session: MySession = Depends(require_session_auth)) -> SessionResponse:
     try:
-        # NOTE: Make sure the browser does not cache this response!
-        response.headers["Cache-Control"] = "no-store"
-        response.headers["Pragma"] = "no-cache"
         return session.get_session_response(
             metadata={
                 "isAuthenticated": session.is_authenticated,
-                "accessToken": session.access_token,
-                "expiresAt": session.expires_at,
                 "tenantName": session.tenant_name,
                 "identityProviderName": session.identity_provider_name,
-                "csrfToken": session.csrf_token,
-                "refreshToken": session.refresh_token,
                 "customField": session.custom_field,
             }
         )
@@ -87,11 +84,8 @@ async def get_session_response(
 
 # WRISTBAND_TOUCHPOINT: Token Endpoint
 @router.get("/token")
-async def get_token_response(response: Response, session: MySession = Depends(require_session_auth)) -> TokenResponse:
+async def get_token_response(session: MySession = Depends(require_session_auth)) -> TokenResponse:
     try:
-        # NOTE: Make sure the browser does not cache this response!
-        response.headers["Cache-Control"] = "no-store"
-        response.headers["Pragma"] = "no-cache"
         return session.get_token_response()
     except Exception as e:
         logger.exception(f"Unexpected Get Token Endpoint error: {str(e)}")

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=84.1.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -10,23 +10,23 @@ authors = [
     {name = "Wristband", email = "support@wristband.dev"},
 ]
 license = "MIT"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.140.0,<0.142.0",
-    "httpx>=0.28.1,<0.29.0",
+    "httpx2>=2.17.1",
     "python-dotenv>=1.0.1,<2.0.0",
     "uvicorn>=0.34.0,<0.35.0",
-    "wristband-fastapi-auth==2.1.0",
+    "wristband-fastapi-auth==3.0.0",
 ]
 
 [project.optional-dependencies]
 dev = [
     "flake8>=6.0.0,<7.0.0",
     "flake8-pyproject>=1.2.0",
-    "black>=23.0.0",
+    "black>=26.3.1",
     "isort>=5.12.0",
     "mypy>=1.10.0",
-    "pip-audit>=2.0.0",
+    "pip-audit>=2.10.1",
     "bandit>=1.7.0",
 ]
 
@@ -46,7 +46,7 @@ max-line-length = 120
 extend-ignore = ["E203", "W503"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 strict = true
 warn_return_any = true
 warn_unused_configs = true
@@ -58,7 +58,7 @@ explicit_package_bases = true
 
 [tool.black]
 line-length = 120
-target-version = ['py39']
+target-version = ['py311']
 
 [tool.isort]
 profile = "black"
